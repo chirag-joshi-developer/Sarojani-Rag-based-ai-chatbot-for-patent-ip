@@ -1,0 +1,15 @@
+[
+  {
+    "question": "What does Section 3(k) exclude from patentability?",
+    "must_contain_any": ["3(k)", "computer program", "mathematical", "algorithm"]
+  },
+  {
+    "question": "what is the weather today",
+    "expect_refused": true
+  },
+  {
+    "question": "what is ip",
+    "expect_refused": false,
+    "must_contain_any": ["intellectual property", "patent", "copyright", "trademark"]
+  }
+]

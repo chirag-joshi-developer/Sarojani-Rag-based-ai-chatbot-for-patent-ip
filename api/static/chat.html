@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sarojani — IP Law Q&amp;A</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #fffef9;
+      --ink: #1a1a18;
+      --muted: #5c5a54;
+      --accent: #1e4d3a;
+      --accent-soft: #dceee6;
+      --border: #ddd8cc;
+      --error: #8b2e2e;
+      --radius: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: linear-gradient(165deg, var(--bg) 0%, #ebe6dc 100%);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    header {
+      margin-bottom: 1.75rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+      color: var(--accent);
+    }
+    .sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .sub a { color: var(--accent); }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 0.85rem 1rem;
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.55rem 1.25rem;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.08); }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .panel {
+      margin-top: 1.75rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: none;
+    }
+    .panel.visible { display: block; }
+    .panel h2 {
+      font-size: 0.95rem;
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .answer {
+      white-space: pre-wrap;
+      font-size: 1rem;
+    }
+    .meta {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge.refused { background: #f5e0e0; color: var(--error); }
+    .citations {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .citations ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.9rem;
+    }
+    .citations li { margin-bottom: 0.35rem; }
+    .top-results {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .top-results .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+    .result-card {
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.65rem;
+      background: #f9f7f2;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .result-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.9rem;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    .result-card .snippet {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .result-card .score {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .divider {
+      margin: 2rem 0 1.5rem;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+    .upload-box {
+      padding: 1rem 1.1rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .upload-box input[type="file"] {
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+      max-width: 100%;
+    }
+    button.secondary {
+      background: #3d5c4a;
+    }
+    .panel h2#resultTitle { margin-bottom: 0.75rem; }
+    .status {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .status.error { color: var(--error); }
+    .loading .dot {
+      display: inline-block;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Sarojani</h1>
+      <p class="sub">Indian IP &amp; patent law — grounded answers with citations. Not legal advice.</p>
+    </header>
+
+    <form id="form">
+      <label for="question">Your question</label>
+      <textarea
+        id="question"
+        name="question"
+        placeholder="e.g. What does Section 3(k) exclude from patentability?"
+        required
+        minlength="3"
+      ></textarea>
+      <div class="actions">
+        <button type="submit" id="submit">Ask</button>
+        <span class="hint">Ctrl+Enter to send</span>
+      </div>
+    </form>
+
+    <hr class="divider" />
+
+    <div class="upload-box">
+      <label for="docfile">Explain a document (1 page PDF or Word)</label>
+      <input type="file" id="docfile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <div class="actions">
+        <button type="button" class="secondary" id="analyzeBtn">Analyze document</button>
+        <span class="hint">Max one PDF page or a short .docx</span>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite"></p>
+
+    <section class="panel" id="result" aria-live="polite">
+      <h2 id="resultTitle">Answer</h2>
+      <div class="answer" id="answer"></div>
+      <div class="meta" id="meta"></div>
+      <div class="citations" id="citationsBlock" hidden>
+        <strong>Sources</strong>
+        <ul id="citations"></ul>
+      </div>
+      <div class="top-results" id="topResultsBlock" hidden>
+        <strong>Top retrieved passages</strong>
+        <p class="note">Confidence is low — review these corpus matches.</p>
+        <div id="topResults"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const questionEl = document.getElementById("question");
+    const submitBtn = document.getElementById("submit");
+    const statusEl = document.getElementById("status");
+    const resultPanel = document.getElementById("result");
+    const answerEl = document.getElementById("answer");
+    const metaEl = document.getElementById("meta");
+    const citationsBlock = document.getElementById("citationsBlock");
+    const citationsEl = document.getElementById("citations");
+    const topResultsBlock = document.getElementById("topResultsBlock");
+    const topResultsEl = document.getElementById("topResults");
+    const docFile = document.getElementById("docfile");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const resultTitle = document.getElementById("resultTitle");
+
+    function resetResultExtras() {
+      citationsBlock.hidden = true;
+      citationsEl.innerHTML = "";
+      topResultsBlock.hidden = true;
+      topResultsEl.innerHTML = "";
+    }
+
+    function sanitizeAnswer(text) {
+      if (!text) return text;
+      return text
+        .replace(/\(?\s*chunk_id\s*=\s*[0-9a-f-]{36}\s*\)?\.?/gi, "")
+        .replace(/\(\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\s*\)/gi, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function renderUniqueSources(items, listEl) {
+      const seen = new Set();
+      let any = false;
+      items.forEach((c) => {
+        const title = (c.document_title || "Document").trim();
+        const key = title.toLowerCase();
+        if (!title || seen.has(key)) return;
+        seen.add(key);
+        any = true;
+        const li = document.createElement("li");
+        li.textContent = title;
+        listEl.appendChild(li);
+      });
+      return any;
+    }
+
+    function showAnswerPanel(title, answerText, metaHtml) {
+      resultTitle.textContent = title;
+      resultPanel.classList.add("visible");
+      answerEl.textContent = sanitizeAnswer(answerText);
+      metaEl.innerHTML = metaHtml || "";
+    }
+
+    questionEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.ctrlKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const question = questionEl.value.trim();
+      if (question.length < 3) return;
+
+      submitBtn.disabled = true;
+      statusEl.className = "status loading";
+      statusEl.textContent = "Retrieving and synthesizing\u2026";
+      resultPanel.classList.remove("visible");
+      resetResultExtras();
+      resultTitle.textContent = "Answer";
+
+      try {
+        const res = await fetch("/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          throw new Error(data.detail || res.statusText || "Request failed");
+        }
+
+        resultPanel.classList.add("visible");
+        statusEl.className = "status";
+        statusEl.textContent = "";
+
+        if (data.refused) {
+          answerEl.textContent = data.reason || "This question was not answered (out of domain or blocked).";
+          metaEl.innerHTML =
+            '<span class="badge refused">Refused</span>' +
+            (data.domain_similarity != null
+              ? "<span>Domain similarity: " + data.domain_similarity.toFixed(3) + "</span>"
+              : "");
+          return;
+        }
+
+        answerEl.textContent = sanitizeAnswer(data.answer || "(No answer text)");
+        const parts = [];
+        if (data.confidence) {
+          parts.push('<span class="badge">' + data.confidence + " confidence</span>");
+        }
+        if (data.error) {
+          parts.push('<span class="badge refused">' + data.error + "</span>");
+        }
+        metaEl.innerHTML = parts.join("");
+
+        const cites = data.citations || [];
+        if (renderUniqueSources(cites, citationsEl)) {
+          citationsBlock.hidden = false;
+        }
+
+        const top = data.top_results || [];
+        if (data.confidence === "low" && top.length) {
+          topResultsBlock.hidden = false;
+          top.forEach((r, i) => {
+            const card = document.createElement("div");
+            card.className = "result-card";
+            const title = r.document_title || "Document";
+            card.innerHTML =
+              "<h3>" +
+              (i + 1) +
+              ". " +
+              escapeHtml(title) +
+              "</h3>" +
+              '<p class="snippet">' +
+              escapeHtml(r.snippet || "") +
+              "</p>";
+            topResultsEl.appendChild(card);
+          });
+        }
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = err.message || "Something went wrong.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      const file = docFile.files && docFile.files[0];
+      if (!file) {
+        statusEl.className = "status error";
+        statusEl.textContent = "Choose a PDF or Word (.docx) file first.";
+        return;
+      }
+      const name = file.name.toLowerCase();
+      if (!name.endsWith(".pdf") && !name.endsWith(".docx")) {
+        statusEl.className = "status error";
+        statusEl.textContent = "Only .pdf and .docx files are supported.";
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      submitBtn.disabled = true;
+      statusEl.className = "status loading";
+      statusEl.textContent = "Reading file, searching corpus, and drafting explanation\u2026";
+      resultPanel.classList.remove("visible");
+      resetResultExtras();
+
+      const body = new FormData();
+      body.append("file", file);
+
+      try {
+        const res = await fetch("/analyze-document", { method: "POST", body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = data.detail;
+          const msg = typeof detail === "string" ? detail : JSON.stringify(detail);
+          throw new Error(msg || res.statusText);
+        }
+        statusEl.className = "status";
+        statusEl.textContent = "";
+        const metaParts = [];
+        if (data.confidence) {
+          metaParts.push('<span class="badge">' + data.confidence + " confidence</span>");
+        }
+        showAnswerPanel(
+          "Document explained",
+          sanitizeAnswer(data.explanation || "(No explanation returned)"),
+          metaParts.join("")
+        );
+        const allSources = (data.citations || []).concat(data.similar_cases || []);
+        if (renderUniqueSources(allSources, citationsEl)) {
+          citationsBlock.hidden = false;
+        }
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = err.message || "Upload failed.";
+      } finally {
+        analyzeBtn.disabled = false;
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

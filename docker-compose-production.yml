@@ -1,0 +1,75 @@
+# Production stack for VPS behind shared Traefik (see docs/PRODUCTION.md).
+# Usage: docker compose -f docker-compose-production.yml up -d --build
+#
+# Requires: external Docker network `web` (created once on the VPS).
+# Do not publish host ports 80/443/5432/6379 — Traefik routes HTTPS to the app.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sarojani-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sarojani}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-ip_law_rag}
+    volumes:
+      - sarojani_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sarojani} -d ${POSTGRES_DB:-ip_law_rag}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sarojani-redis
+    restart: unless-stopped
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sarojani-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sarojani}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-ip_law_rag}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+    networks:
+      - web
+      - internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.sarojani.rule=Host(`sarojani.chiragjoshi.online`)"
+      - "traefik.http.routers.sarojani.entrypoints=websecure"
+      - "traefik.http.routers.sarojani.tls.certresolver=letsencrypt"
+      - "traefik.http.services.sarojani.loadbalancer.server.port=8000"
+
+networks:
+  web:
+    external: true
+  internal:
+    driver: bridge
+
+volumes:
+  sarojani_pgdata:

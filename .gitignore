@@ -1,0 +1,33 @@
+# Secrets and local env (templates like .env.example are committed)
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# Corpus PDFs are large; pre-built DB snapshot (corpus.dump) is tracked in git
+data/raw_pdfs/*
+!data/raw_pdfs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
