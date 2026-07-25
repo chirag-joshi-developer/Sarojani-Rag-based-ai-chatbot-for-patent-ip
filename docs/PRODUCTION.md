@@ -72,16 +72,18 @@ cp .env.production.example .env
 nano .env   # passwords + OPENAI_API_KEY
 ```
 
-### 3. Copy artifacts from your PC
+### 3. Corpus files (usually skip)
 
-From your **local** machine (PowerShell), example:
+If you deployed with **`git clone` / `git pull`**, you already have **`corpus.dump`** and **`data/domain_centroid.json`** in the repo. **You do not need `scp` for a first deploy** — go to step 4, then restore from `./corpus.dump` on the server (step 6).
+
+**Use `scp` only when** your **local** dump or centroid is **newer** than what is on the VPS (e.g. you re-ingested locally and have not pushed yet, or you refreshed `corpus.dump` after the last deploy):
 
 ```powershell
 scp .\corpus.dump user@YOUR_VPS_IP:~/sarojani/corpus.dump
 scp .\data\domain_centroid.json user@YOUR_VPS_IP:~/sarojani/data/domain_centroid.json
 ```
 
-Use your real SSH user/host. The repo may include `corpus.dump`; for production you can also refresh and copy your latest local dump.
+Replace `user@YOUR_VPS_IP` with your SSH login.
 
 ### 4. Build and start the stack
 
@@ -96,9 +98,19 @@ Wait until **postgres**, **redis**, and **app** are up; postgres should be **hea
 
 ### 5. Run migrations (empty DB schema)
 
+If the **app container is healthy**:
+
 ```bash
 docker compose -f docker-compose-production.yml exec app alembic upgrade head
 ```
+
+If you see **“Container is restarting”**, the app is crash-looping — run migrations in a **one-off** container (same image, no uvicorn):
+
+```bash
+docker compose -f docker-compose-production.yml run --rm app alembic upgrade head
+```
+
+Check why the app restarts: `docker compose -f docker-compose-production.yml logs app --tail 100` (common: missing code in the image — rebuild after `git pull` — or **OOM** loading the local reranker on a small VPS).
 
 ### 6. Restore corpus (skip re-embedding)
 
@@ -204,6 +216,7 @@ Default hobby path: **ingest locally → dump → restore on VPS**.
 
 | Symptom | Check |
 |---------|--------|
+| **`exec`: container is restarting** | `logs app --tail 100`; run `docker compose … run --rm app alembic upgrade head` for migrations; rebuild app after pull |
 | 404 from Traefik | App on `web` network? `traefik.enable=true`? Hostname typo? |
 | 502 Bad Gateway | App logs; reranker OOM; postgres not ready |
 | Queries fail / no citations | Restore row counts; `domain_centroid.json` under `/app/data` |

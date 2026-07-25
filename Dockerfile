@@ -18,6 +18,7 @@ COPY retrieval ./retrieval
 COPY security ./security
 COPY caching ./caching
 COPY observability ./observability
+COPY ingestion ./ingestion
 COPY data ./data
 COPY alembic ./alembic
 COPY alembic.ini .
